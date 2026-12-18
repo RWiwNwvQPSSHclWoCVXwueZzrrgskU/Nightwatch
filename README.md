@@ -22,7 +22,19 @@ underneath and the sun and moon down the side.
 ### Data
 
 City reports and place search come from the free [Open-Meteo](https://open-meteo.com) service.
-Only the city coordinates are sent.
+Only the city coordinates are sent. The weather pages belong to the Bureau of Meteorology and Windy;
+Nightwatch shows them as a browser would and is not affiliated with either.
+
+## Install
+
+Download `Nightwatch.zip`, unzip, and move `Nightwatch.app` to your Applications folder.
+Needs macOS 13 or later.
+
+### Opening it the first time
+
+The app is ad-hoc signed but not notarized by Apple (that needs a paid developer account), so macOS
+warns you the first time you open it. Right-click the app and choose **Open**. If macOS still won't
+open it, go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 
 ## Building
 
@@ -33,4 +45,9 @@ Requires macOS 13 or later and the Xcode Command Line Tools (`xcode-select --ins
 ```
 
 The script builds `Weather.swift` for Apple Silicon and Intel, makes `SkyWatch.app` and signs it
-ad-hoc. Rename it to `Nightwatch.app` if you like; on first launch, right-click it and choose **Open**.
+ad-hoc. Rename it to `Nightwatch.app` if you like.
+
+## Licence
+
+Released under the GNU General Public License v3.0. See [LICENSE](LICENSE). This software comes with
+no warranty.
