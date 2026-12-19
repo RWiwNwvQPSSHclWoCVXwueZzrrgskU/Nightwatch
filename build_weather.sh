@@ -15,6 +15,21 @@ if [ ! -f "$SOURCE" ]; then
     exit 1
 fi
 
+# App icon: put AppIcon.png (a square picture, ideally 1024 x 1024) or AppIcon.icns next to this script.
+# A .png is turned into the .icns macOS needs. Without either, the app gets the plain default icon.
+make_icon() {   # make_icon <Resources folder>  -> prints "yes" if an icon was added
+  local res="$1"
+  if [ -f AppIcon.icns ]; then cp AppIcon.icns "$res/AppIcon.icns"; echo yes; return; fi
+  [ -f AppIcon.png ] || return 0
+  local set; set="$(mktemp -d)/AppIcon.iconset"
+  mkdir -p "$set"
+  for s in 16 32 128 256 512; do
+    sips -z $s $s AppIcon.png --out "$set/icon_${s}x${s}.png" >/dev/null
+    sips -z $((s*2)) $((s*2)) AppIcon.png --out "$set/icon_${s}x${s}@2x.png" >/dev/null
+  done
+  iconutil -c icns "$set" -o "$res/AppIcon.icns" && echo yes
+}
+
 echo "Cleaning old build..."
 rm -rf "$APP_NAME.app" "$APP_NAME.zip" .build_tmp
 mkdir -p .build_tmp
@@ -27,6 +42,12 @@ done
 echo "Creating the app..."
 mkdir -p "$APP_NAME.app/Contents/MacOS" "$APP_NAME.app/Contents/Resources"
 lipo -create ".build_tmp/$APP_NAME-arm64" ".build_tmp/$APP_NAME-x86_64" -output "$APP_NAME.app/Contents/MacOS/$APP_NAME"
+
+ICON_KEY=""
+if [ "$(make_icon "$APP_NAME.app/Contents/Resources")" = "yes" ]; then
+  echo "Adding app icon..."
+  ICON_KEY="<key>CFBundleIconFile</key><string>AppIcon</string>"
+fi
 
 echo "Writing Info.plist..."
 cat > "$APP_NAME.app/Contents/Info.plist" <<PLIST
@@ -54,6 +75,7 @@ cat > "$APP_NAME.app/Contents/Info.plist" <<PLIST
     <true/>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
+    $ICON_KEY
     <key>NSAppTransportSecurity</key>
     <dict>
         <key>NSAllowsArbitraryLoadsInWebContent</key>
@@ -77,5 +99,6 @@ echo "Signing (ad-hoc, no Apple Developer account needed)..."
 codesign --force --deep --sign - "$APP_NAME.app"
 
 rm -rf .build_tmp
+touch "$APP_NAME.app"      # so Finder and the Dock show the new icon
 echo
 echo "Done. Open $APP_NAME.app (right-click and choose Open the first time)."

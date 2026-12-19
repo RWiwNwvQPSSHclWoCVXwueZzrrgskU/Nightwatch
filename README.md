@@ -45,7 +45,8 @@ Requires macOS 13 or later and the Xcode Command Line Tools (`xcode-select --ins
 ```
 
 The script builds `Weather.swift` for Apple Silicon and Intel, makes `SkyWatch.app` and signs it
-ad-hoc. Rename it to `Nightwatch.app` if you like.
+ad-hoc. Put an `AppIcon.png` (square, ideally 1024 × 1024) or `AppIcon.icns` next to it for the
+app icon shown in the Dock. Rename it to `Nightwatch.app` if you like.
 
 ## Licence
 
